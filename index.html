@@ -52,7 +52,7 @@ details.card>summary{cursor:pointer;font-weight:600;list-style-position:inside}
 <main>
 <h1>Penyusun Perangkat Ajar KBC</h1>
 <p class="sub">Isi data di bawah, lalu aplikasi menyusun modul ajar Kurikulum Merdeka berpendekatan Kurikulum Berbasis Cinta, lengkap dengan perangkat pendukungnya.</p>
-<div class="card" id="nb" hidden><b>Mode pratinjau.</b> Penyusunan otomatis dan unduhan hanya berjalan bila halaman dibuka lewat tautan artefak di Claude. Di sini formulir, panduan, dan penyimpanan data tetap bisa dicoba.</div>
+<div class="card" id="nb" hidden><b>Mode di luar Claude.</b> Penyusunan otomatis oleh AI hanya berjalan bila halaman dibuka lewat tautan artefak di Claude. Formulir, panduan, penyimpanan data, dan unduhan (Word/.html) tetap bisa dipakai, misalnya untuk hasil yang sudah ditempel atau diedit.</div>
 <div class="acts"><button class="sec" id="gbtn" type="button">Buka panduan</button></div>
 
 <details class="card g" id="guide">
@@ -321,13 +321,27 @@ $("go").onclick=()=>{
  lastJobs=jobs;gen(jobs)};
 $("rg").onclick=()=>{if(busy){$("st").textContent="Masih menyusun. Tunggu selesai atau tekan Hentikan.";return}sync();if(!out[cur])return;const b=babOf(cur);gen([{id:cur.split("::")[0],bab:b||"-"}])};
 
+/* ===== Unduhan: pakai fasilitas Claude bila ada, jika tidak pakai unduhan browser biasa ===== */
+async function saveFile(name,data){
+ let dls=null;
+ try{if(typeof claude!=="undefined")dls=await claude.use("downloads")}catch(e){}
+ if(dls){
+  try{await dls.save({filename:name,data});return true}
+  catch(e){if(e&&e.code=="declined")return false}
+ }
+ try{
+  const blob=data instanceof Blob?data:new Blob([data],{type:"text/html;charset=utf-8"});
+  const u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),5000);
+  return true
+ }catch(e){$("st").textContent="Gagal mengunduh. Coba tombol Salin.";return false}}
+
 $("dl2").onclick=async()=>{
  sync();const d=docOf(cur);if(!d||!out[cur])return;
- let dls=null;try{dls=await claude.use("downloads")}catch(e){}
- if(!dls){$("st").textContent="Unduhan tidak tersedia di tampilan ini. Gunakan tombol Salin.";return}
  const name=d.file+"-"+(v("mapel")||"mapel").replace(/[^\w]+/g,"-")+"-Kelas-"+v("kls")+bsfx()+".html";
  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(d.label)+'</title><style>body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.4;margin:2cm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;vertical-align:top}th{background:#eee}h1{font-size:16pt;text-align:center}h2{font-size:13pt}h3{font-size:12pt}</style></head><body>'+md(out[cur])+'</body></html>';
- try{await dls.save({filename:name,data:html})}catch(e){if(!e||e.code!="declined")$("st").textContent="Gagal mengunduh. Coba tombol Salin."}};
+ await saveFile(name,html)};
 $("cp2").onclick=async()=>{sync();try{await navigator.clipboard.writeText(out[cur]||"");$("st").textContent="Teks disalin (format Markdown)."}catch(e){$("st").textContent="Salin gagal. Pakai mode Edit lalu salin manual."}};
 
 const FIELDS=["mad","pen","nipp","kep","nipk","mapel","kls","sem","alok","bab","cp","jp","kar","ta","babs","tpl"];
@@ -400,15 +414,11 @@ function packDocx(body){
  if(logo)z.file("word/media/logo."+logo.ext,logo.b64,{base64:true});
  z.file("word/document.xml",H+'<w:document '+NS+' xmlns:r="'+R+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
  return z.generateAsync({type:"blob",mimeType:O+"document"})}
-async function getDls(){
- if(!window.JSZip){$("st").textContent="Pembuat Word gagal dimuat. Pakai Unduh .html.";return null}
- let d=null;try{d=await claude.use("downloads")}catch(e){}
- if(!d)$("st").textContent="Unduhan tidak tersedia di tampilan ini. Gunakan tombol Salin.";
- return d}
 async function saveDocx(body,name){
- const dls=await getDls();if(!dls)return;
- try{await dls.save({filename:name,data:await packDocx(body)})}
- catch(e){if(!e||e.code!="declined")$("st").textContent="Gagal membuat file Word. Coba Unduh .html."}}
+ if(!window.JSZip){$("st").textContent="Pembuat Word gagal dimuat (perlu koneksi internet). Pakai Unduh .html.";return}
+ let blob;
+ try{blob=await packDocx(body)}catch(e){$("st").textContent="Gagal membuat file Word. Coba Unduh .html.";return}
+ await saveFile(name,blob)}
 $("dl").onclick=()=>{sync();const d=docOf(cur);if(!d||!out[cur])return;
  return saveDocx(docxSeg(d,cur,out[cur],true)+sigBlock(),d.file+"-"+slug(v("mapel"))+"-Kelas-"+v("kls")+bsfx()+".docx")};
 $("dla").onclick=()=>{sync();const ks=[];
