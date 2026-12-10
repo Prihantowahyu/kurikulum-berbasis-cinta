@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Penyusun Perangkat Ajar KBC</title>
+<meta name="claude:search" content="Aplikasi web untuk guru MTs/madrasah. Isi data mapel, kelas, dan materi, lalu AI menyusun modul ajar Kurikulum Merdeka dengan pendekatan Kurikulum Berbasis Cinta (Panca Cinta), LKPD, asesmen, dan ATP yang bisa diunduh. Mirip generator RPP atau modul ajar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2a24;--mu:#5d6b63;--ac:#1f7a5a;--acx:#fff;--bd:#d9ded8;--in:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b2420;--tx:#e6ede9;--mu:#9aaba1;--ac:#4fc29b;--acx:#08241a;--bd:#2f3d36;--in:#141c18}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b2420;--tx:#e6ede9;--mu:#9aaba1;--ac:#4fc29b;--acx:#08241a;--bd:#2f3d36;--in:#141c18}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 4px}
+.sub{color:var(--mu);margin:0 0 16px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 10px}
+label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:9px 10px}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:20px;padding:6px 11px;font-size:.88rem;background:var(--in);cursor:pointer}
+.chip input{width:auto;margin:0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--ac);color:var(--acx);font-weight:600}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:500}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tabs button{white-space:nowrap}
+.tabs button.off{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:500}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#prev{overflow-x:auto}
+#prev table{border-collapse:collapse;min-width:100%;margin:8px 0;font-size:.9rem}
+#prev td,#prev th{border:1px solid var(--bd);padding:5px 7px;vertical-align:top}
+#prev th{background:var(--in)}
+#prev h1{font-size:1.2rem}#prev h2{font-size:1.05rem}#prev h3{font-size:.98rem}
+#ed{min-height:380px;font-family:ui-monospace,monospace;font-size:.85rem}
+.st{color:var(--mu);font-size:.9rem;margin:8px 0}
+.note{font-size:.8rem;color:var(--mu)}
+details.card>summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.g h3{font-size:.95rem;margin:14px 0 4px}
+.g ol,.g ul{padding-left:20px;margin:4px 0}
+.g li{margin:3px 0}
+.g p{margin:4px 0}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<main>
+<h1>Penyusun Perangkat Ajar KBC</h1>
+<p class="sub">Isi data di bawah, lalu aplikasi menyusun modul ajar Kurikulum Merdeka berpendekatan Kurikulum Berbasis Cinta, lengkap dengan perangkat pendukungnya.</p>
+<div class="card" id="nb" hidden><b>Mode pratinjau.</b> Penyusunan otomatis dan unduhan hanya berjalan bila halaman dibuka lewat tautan artefak di Claude. Di sini formulir, panduan, dan penyimpanan data tetap bisa dicoba.</div>
+<div class="acts"><button class="sec" id="gbtn" type="button">Buka panduan</button></div>
+
+<details class="card g" id="guide">
+<summary>Panduan penggunaan</summary>
+
+<h3>Langkah singkat</h3>
+<ol>
+<li><b>KOM (opsional):</b> unggah file .docx/.txt atau tempel teks, lalu tekan Analisis KOM. Untuk PDF, salin teksnya dan tempel.</li>
+<li><b>Identitas:</b> madrasah, penyusun, mapel, kelas, semester, alokasi waktu. Tersimpan otomatis di perangkat ini.</li>
+<li><b>Materi:</b> isi satu bab, atau isi daftar bab (satu per baris) lalu centang bab yang mau dibuat. CP resmi boleh ditempel.</li>
+<li><b>Pendekatan KBC:</b> pilih 1–3 Panca Cinta dan 2 Dimensi Profil Lulusan yang paling nyambung dengan materi.</li>
+<li><b>Perangkat:</b> centang yang dibutuhkan, lalu tekan Susun perangkat.</li>
+<li><b>Periksa dan edit:</b> pilih tab perangkat dan bab, tekan Edit untuk mengubah, Buat ulang jika kurang pas.</li>
+<li><b>Unduh:</b> Unduh Word (.docx) atau Unduh .html. Unduh sebelum menutup halaman.</li>
+</ol>
+
+<h3>Perangkat yang tersedia</h3>
+<ul>
+<li><b>Per bab:</b> Modul Ajar KBC, LKPD, Asesmen &amp; Rubrik, ATP &amp; Pemetaan.</li>
+<li><b>Sekali per semester:</b> Prota &amp; Promes, Modul Kokurikuler, Program Budaya &amp; Ekstrakurikuler.</li>
+<li><b>Analisis KOM:</b> muncul setelah KOM dianalisis, dan dipakai otomatis oleh perangkat lain.</li>
+</ul>
+
+<h3>Contoh pengisian</h3>
+<p>Mapel Akidah Akhlak, Kelas VII, Ganjil, 2 × 40 menit. Daftar bab:</p>
+<ul>
+<li>Bab 1: Indahnya Kalimat Tayyibah</li>
+<li>Bab 2: Iman kepada Hari Akhir</li>
+<li>Bab 3: Akhlak Terpuji kepada Sesama</li>
+</ul>
+<p>Panca Cinta: Cinta Allah Swt. dan Rasul-Nya, Cinta Diri dan Sesama Manusia. DPL: Keimanan dan Ketakwaan, Kolaborasi. Perangkat: Modul Ajar, LKPD, Asesmen. Untuk hanya Bab 2, hilangkan centang Bab 1 dan Bab 3.</p>
+
+<h3>Tips</h3>
+<ul>
+<li>Coba satu bab dulu untuk menilai kualitas, baru jalankan banyak bab.</li>
+<li>Tempel CP resmi agar tujuan pembelajaran tidak dirumuskan sendiri oleh AI.</li>
+<li>Satu dokumen sekitar satu menit. Tombol Hentikan membatalkan sisanya, dan dokumen yang sudah jadi tetap ada.</li>
+<li>Hasil tidak tersimpan jika halaman ditutup, jadi unduh dulu.</li>
+</ul>
+
+<h3>Jika ada masalah</h3>
+<ul>
+<li><b>Tombol Susun tidak bereaksi:</b> pastikan mapel sudah diisi dan baca pesan di bawah tombol.</li>
+<li><b>“Terlalu banyak permintaan”:</b> tunggu sebentar, lalu susun lagi bab yang belum jadi.</li>
+<li><b>Dokumen terpotong:</b> persempit materi atau tekan Buat ulang.</li>
+<li><b>Unduhan Word gagal:</b> pakai Unduh .html, lalu buka dengan Word atau WPS.</li>
+<li><b>Fitur otomatis tidak tersedia:</b> buka halaman lewat tautan artefak di Claude dan izinkan saat diminta.</li>
+</ul>
+
+<h3>Catatan penting</h3>
+<p>Isi dibuat oleh AI sebagai draf. Periksa dan sesuaikan dengan CP resmi, KOM, dan kebijakan madrasah sebelum dipakai.</p>
+</details>
+
+<div class="card">
+<h2>0. KOM madrasah (opsional)</h2>
+<p class="note" style="margin-top:0">Unggah KOM (.docx atau .txt) atau tempel teksnya. Aplikasi menganalisisnya dan memakai ciri khas madrasah saat menyusun perangkat. File PDF: salin teksnya lalu tempel.</p>
+<input type="file" id="komf" accept=".docx,.txt,.md">
+<label>Teks KOM</label><textarea id="komtxt" style="min-height:90px"></textarea>
+<button id="kom" class="sec" style="margin-top:8px">Analisis KOM</button>
+<div class="st" id="kst"></div>
+</div>
+
+<div class="card">
+<h2>1. Identitas</h2>
+<label>Nama madrasah</label><input id="mad" placeholder="MTs …">
+<label>Nama penyusun</label><input id="pen">
+<label>NIP penyusun (opsional)</label><input id="nipp">
+<div class="row"><div><label>Kepala madrasah</label><input id="kep"></div><div><label>NIP kepala</label><input id="nipk"></div></div>
+<label>Logo madrasah untuk kop Word (PNG/JPG, maks 400 KB)</label><input type="file" id="logo" accept="image/png,image/jpeg">
+<div class="note" id="lgst"></div><button class="sec" id="lgx" type="button" style="margin-top:6px">Hapus logo</button>
+<div class="row">
+<div><label>Mata pelajaran</label><input id="mapel" placeholder="Akidah Akhlak"></div>
+<div><label>Kelas / Fase D</label><select id="kls"><option>VII</option><option>VIII</option><option>IX</option></select></div>
+</div>
+<div class="row">
+<div><label>Semester</label><select id="sem"><option>Ganjil</option><option>Genap</option></select></div>
+<div><label>Alokasi waktu</label><input id="alok" placeholder="2 × 40 menit"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>2. Materi</h2>
+<label>Bab / materi pokok (isi jika hanya satu bab)</label><input id="bab" placeholder="Iman kepada Hari Akhir">
+<label>Capaian Pembelajaran / tujuan (opsional, tempel dari dokumen resmi)</label><textarea id="cp"></textarea>
+<div class="row">
+<div><label>Jumlah pertemuan</label><select id="jp"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+<div><label>Karakter kelas (opsional)</label><input id="kar" placeholder="mis. banyak visual"></div>
+</div>
+<label>Tahun pelajaran</label><input id="ta" value="2026/2027">
+<label>Daftar seluruh bab semester (opsional, satu bab per baris, untuk Prota/Promes)</label><textarea id="babs" placeholder="Bab 1: ...&#10;Bab 2: ..."></textarea>
+<div id="bctl" hidden class="acts" style="margin-top:8px"><button class="sec" id="ball" type="button">Pilih semua</button><button class="sec" id="bnone" type="button">Kosongkan</button></div>
+<div class="chips" id="blist"></div>
+</div>
+
+<div class="card">
+<h2>3. Pendekatan KBC</h2>
+<label>Topik Panca Cinta (pilih 1–3)</label>
+<div class="chips" id="panca"></div>
+<label>Dimensi Profil Lulusan (pilih 2)</label>
+<div class="chips" id="dpl"></div>
+</div>
+
+<div class="card">
+<h2>4. Perangkat yang dibuat</h2>
+<div class="chips" id="docs"></div>
+<label>Template Modul Ajar madrasah (opsional): tempel urutan judul bagian, satu per baris</label><textarea id="tpl" placeholder="A. Informasi Umum&#10;B. Komponen Inti&#10;C. Lampiran"></textarea>
+<p class="note">Jika daftar bab diisi, perangkat dibuat untuk bab yang dicentang (semua atau sebagian). Setiap dokumen sekitar satu menit, jadi paket besar bisa lama; kamu bisa menghentikannya kapan saja dan hasil yang sudah jadi tetap tersimpan di halaman.</p>
+<button id="go" style="margin-top:8px;width:100%">Susun perangkat</button>
+<button id="hl" class="sec" style="margin-top:8px;width:100%" hidden>Hentikan</button>
+<button id="rs" class="sec" style="margin-top:8px;width:100%" hidden>Lanjutkan yang belum jadi</button>
+<div class="st" id="st"></div>
+</div>
+
+<div class="card" id="res" hidden>
+<h2>Hasil</h2>
+<div class="tabs" id="tabs"></div>
+<select id="bsel" hidden style="margin-bottom:10px"></select>
+<div class="st" id="chk"></div>
+<div class="acts">
+<button class="sec" id="tg">Edit</button>
+<button id="dl">Unduh Word</button>
+<button class="sec" id="dl2">Unduh .html</button>
+<button class="sec" id="dla">Unduh semua (Word)</button>
+<button class="sec" id="clr">Hapus semua hasil</button>
+<button class="sec" id="cp2">Salin</button>
+<button class="sec" id="rg">Buat ulang</button>
+</div>
+<div id="prev"></div>
+<textarea id="ed" hidden></textarea>
+<p class="note">File Word (.docx) dibuat otomatis dengan kop madrasah sederhana; jika gagal, pakai Unduh .html lalu buka dengan Word atau WPS. Data identitas tersimpan otomatis di perangkat ini. Periksa dan sesuaikan semua isi dengan CP resmi dan kebijakan madrasah sebelum dipakai.</p>
+</div>
+</main>
+
+<script>
+const PANCA=["Cinta Allah Swt. dan Rasul-Nya","Cinta Ilmu","Cinta Lingkungan","Cinta Diri dan Sesama Manusia","Cinta Tanah Air"];
+const DPL=["Keimanan dan Ketakwaan kepada Tuhan YME","Kewargaan","Penalaran Kritis","Kreativitas","Kolaborasi","Kemandirian","Kesehatan","Komunikasi"];
+const DOCS=[
+{id:"modul",label:"Modul Ajar KBC",file:"Modul-Ajar-KBC",ins:"Susun MODUL AJAR dengan bagian: Sampul data (madrasah, penyusun, mapel, fase D, kelas/semester); A. Identitas Modul (bab, alokasi waktu, jumlah pertemuan, sarana); B. Profil Peserta Didik (gaya belajar visual/auditori/kinestetik, kebutuhan diferensiasi); C. Tema Kurikulum Berbasis Cinta (Topik Panca Cinta, Materi Insersi yang relevan dengan materi, Dimensi Profil Lulusan terpilih); D. Desain Pembelajaran (Capaian Pembelajaran, Tujuan Pembelajaran, Pemahaman Bermakna, Pertanyaan Pemantik, Praktik Pedagogis, Kemitraan, Lingkungan Belajar, Pemanfaatan Digital); E. Pengalaman Belajar per pertemuan (kegiatan awal, inti: memahami, mengaplikasi, merefleksi; penutup) dengan alokasi menit; F. Diferensiasi (konten, proses, produk); G. Asesmen (diagnostik, formatif, sumatif); H. Refleksi guru dan peserta didik; I. Lampiran singkat."},
+{id:"lkpd",label:"LKPD",file:"LKPD",ins:"Susun LKPD (Lembar Kerja Peserta Didik), satu lembar per pertemuan. Tiap lembar: identitas (nama, kelas, kelompok), tujuan, petunjuk, kegiatan memahami, mengaplikasi, merefleksi, tabel isian atau pertanyaan, dan satu bagian Refleksi Cinta yang menghubungkan materi dengan Panca Cinta terpilih."},
+{id:"asesmen",label:"Asesmen & Rubrik",file:"Asesmen-Rubrik",ins:"Susun perangkat ASESMEN: kisi-kisi singkat (tabel), asesmen diagnostik (3–5 pertanyaan), lembar observasi formatif (tabel), asesmen sumatif (5 soal pilihan ganda dengan kunci, 2 soal uraian dengan pedoman skor), rubrik penilaian skala 1–4 untuk produk/kinerja, dan indikator penilaian karakter untuk Panca Cinta terpilih."},
+{id:"atp",label:"ATP & Pemetaan",file:"ATP-Pemetaan",ins:"Susun ANALISIS CP, ALUR TUJUAN PEMBELAJARAN (ATP) untuk bab ini, pemetaan CP–Dimensi Profil Lulusan–Panca Cinta (tabel), serta rencana pertemuan (Prota/Promes ringkas untuk bab ini) dalam tabel."},
+{id:"prota",label:"Prota & Promes",file:"Prota-Promes",sem:true,ins:"Susun PROGRAM TAHUNAN (Prota) dan PROGRAM SEMESTER (Promes) untuk mata pelajaran dan kelas ini. Pakai daftar bab semester jika diberikan; jika tidak, rumuskan bab yang wajar dan beri tanda [sesuaikan]. Prota: tabel (semester, bab/materi, ringkasan CP, alokasi JP, Panca Cinta yang diintegrasikan). Promes: tabel per bulan efektif dengan JP per bab, plus catatan minggu efektif dan tidak efektif yang perlu diisi guru."},
+{id:"kokur",label:"Modul Kokurikuler",file:"Modul-Kokurikuler",sem:true,ins:"Susun MODUL KOKURIKULER bertema KBC (kegiatan pengganti alokasi P5) yang terkait mata pelajaran dan Panca Cinta terpilih: tema, topik Panca Cinta, Dimensi Profil Lulusan, tujuan, alur kegiatan (pengenalan, kontekstualisasi, aksi, refleksi, tindak lanjut), alokasi JP, produk, asesmen dan rubrik, lampiran singkat."},
+{id:"budaya",label:"Program Budaya & Ekstra",file:"Program-Budaya-Ekstra",sem:true,ins:"Susun PROGRAM BUDAYA MADRASAH DAN EKSTRAKURIKULER berbasis cinta: tabel kegiatan (nama, topik Panca Cinta, sasaran, frekuensi, penanggung jawab, indikator keberhasilan), tiga komitmen bersama warga madrasah, dan contoh penerapan di kelas untuk mata pelajaran ini."}
+,
+{id:"kom",label:"Analisis KOM",file:"Analisis-KOM",sem:true,hid:true,ins:""}
+];
+const $=id=>document.getElementById(id), v=id=>$(id).value.trim();
+let out={}, cur="modul::-", editing=false, busy=false, halt=false, komCtx="";
+const key=(id,b)=>id+"::"+b, babOf=k=>k.split("::").slice(1).join("::"), docOf=k=>DOCS.find(x=>x.id==k.split("::")[0]);
+const unch=new Set();
+
+function chips(el,arr,name,checked){$(el).innerHTML="";arr.forEach((t,i)=>{const l=document.createElement("label");l.className="chip";const c=document.createElement("input");c.type="checkbox";c.name=name;c.value=i;if(checked&&checked(i))c.checked=true;l.append(c,document.createTextNode(" "+t));$(el).append(l)})}
+chips("panca",PANCA,"p",i=>i<2);
+chips("dpl",DPL,"d",i=>i==0||i==2);
+chips("docs",DOCS.filter(d=>!d.hid).map(d=>d.label),"o",i=>i<4);
+const sel=n=>[...document.querySelectorAll('input[name="'+n+'"]:checked')].map(c=>+c.value);
+
+function bsfx(){const b=babOf(cur);return b&&b!="-"?"-"+b.replace(/[^\w]+/g,"-").slice(0,40):""}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])_([^_\s](?:[^_]*[^_\s])?)_(?=[\s.,;:!?)]|$)/g,"$1<i>$2</i>")}
+function md(t){
+ const L=t.replace(/```\w*/g,"").split("\n");let h="",i=0,list=null;
+ const close=()=>{if(list){h+="</"+list+">";list=null}};
+ while(i<L.length){const s=L[i].trim();
+  if(!s){close();i++;continue}
+  if(/^([-*_]\s*){3,}$/.test(s)){close();i++;continue}
+  if(s[0]=="|"){close();const rows=[];while(i<L.length&&L[i].trim()[0]=="|"){rows.push(L[i].trim());i++}
+   h+="<table>";let first=true;rows.forEach(r=>{if(/^\|?[\s:|-]+\|?$/.test(r))return;const cells=r.replace(/^\||\|$/g,"").split("|");const tg=first?"th":"td";h+="<tr>"+cells.map(c=>"<"+tg+">"+inl(c.trim()).replace(/&lt;br\s*\/?&gt;/g,"<br>")+"</"+tg+">").join("")+"</tr>";first=false});h+="</table>";continue}
+  let m;
+  if(m=s.match(/^(#{1,4})\s+(.*)/)){close();const n=Math.min(m[1].length,3);h+="<h"+n+">"+inl(m[2])+"</h"+n+">"}
+  else if(m=s.match(/^[-*•]\s+(.*)/)){if(list!="ul"){close();h+="<ul>";list="ul"}h+="<li>"+inl(m[1])+"</li>"}
+  else if(m=s.match(/^\d+[.)]\s+(.*)/)){if(list!="ol"){close();h+="<ol>";list="ol"}h+="<li>"+inl(m[1])+"</li>"}
+  else{close();h+="<p>"+inl(s)+"</p>"}
+  i++}
+ close();return h}
+
+function ctx(bab){
+ const P=sel("p").map(i=>PANCA[i]).join("; ")||"Cinta Ilmu";
+ const D=sel("d").map(i=>DPL[i]).join("; ");
+ return `DATA GURU:
+Madrasah: ${v("mad")||"(isi nama madrasah)"}
+Penyusun: ${v("pen")||"(isi nama penyusun)"}
+Mata pelajaran: ${v("mapel")||"Akidah Akhlak"}
+Jenjang: MTs, Fase D, Kelas ${v("kls")}, Semester ${v("sem")}
+Bab/materi: ${bab||v("bab")||"(materi dibuat untuk seluruh semester)"}
+Alokasi waktu: ${v("alok")||"2 × 40 menit per pertemuan"}
+Jumlah pertemuan: ${v("jp")}
+CP/tujuan dari guru: ${v("cp")||"(tidak diberikan)"}
+Karakter kelas: ${v("kar")||"(tidak diberikan)"}
+Tahun pelajaran: ${v("ta")||"2026/2027"}
+Konteks KOM madrasah: ${komCtx||"(tidak diberikan)"}
+Daftar bab semester: ${v("babs").replace(/\n+/g,"; ")||"(tidak diberikan)"}
+Topik Panca Cinta terpilih: ${P}
+Dimensi Profil Lulusan terpilih: ${D||"(pilih yang paling relevan, maksimal 2)"}`}
+
+function prompt(d,bab){return `Kamu pakar kurikulum madrasah Indonesia. Buat dokumen untuk MTs dengan Kurikulum Merdeka yang memakai pendekatan Kurikulum Berbasis Cinta (KBC) dan pembelajaran mendalam. KBC bukan kurikulum baru: format dokumen tetap format Kurikulum Merdeka, ditambah bagian Tema KBC (Topik Panca Cinta dan Materi Insersi) yang diintegrasikan ke materi pelajaran. Materi insersi harus punya benang merah jelas dengan materi pokok.
+Aturan: tulis dalam Markdown (judul #, ##, daftar -, tabel |), bahasa Indonesia formal dan konkret sesuai mata pelajaran. Jangan mengarang nomor regulasi atau kutipan dalil yang tidak pasti. Jika CP/tujuan tidak diberikan, rumuskan secara wajar dan beri tanda [sesuaikan dengan CP resmi]. Jika Konteks KOM madrasah diberikan, selaraskan dengan ciri khas, muatan lokal, strategi, dan kebijakan asesmen madrasah itu. Jangan tulis pembuka atau penutup di luar dokumen.
+
+${ctx(bab)}
+
+TUGAS: ${d.ins}${d.id=="modul"&&v("tpl")?"\n\nFORMAT MODUL MADRASAH (ikuti urutan dan judul bagian ini persis, dan tempatkan Tema Kurikulum Berbasis Cinta pada bagian yang paling sesuai):\n"+v("tpl"):""}`}
+
+function renderTabs(){
+ const ks=Object.keys(out),cd=cur.split("::")[0];$("tabs").innerHTML="";
+ DOCS.forEach(d=>{const mine=ks.filter(k=>k.split("::")[0]==d.id);if(!mine.length)return;
+  const b=document.createElement("button");b.textContent=d.label;if(d.id!=cd)b.className="off";
+  b.onclick=()=>{sync();const same=key(d.id,babOf(cur));cur=out[same]!==undefined?same:mine[0];renderTabs();show()};$("tabs").append(b)});
+ const mine=ks.filter(k=>k.split("::")[0]==cd),s=$("bsel");s.innerHTML="";
+ mine.forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=babOf(k);s.append(o)});
+ s.value=cur;s.hidden=mine.length<2}
+$("bsel").onchange=()=>{sync();cur=$("bsel").value;show()};
+function show(){
+ $("res").hidden=false;const t=out[cur]||"";
+ $("prev").hidden=editing;$("ed").hidden=!editing;
+ $("tg").textContent=editing?"Pratinjau":"Edit";
+ if(editing){$("ed").value=t}else{$("prev").innerHTML=md(t)}checkDoc(t)}
+function sync(){if(editing&&out[cur]!==undefined)out[cur]=$("ed").value}
+$("tg").onclick=()=>{sync();editing=!editing;show()};
+
+async function gen(jobs){
+ if(busy)return;busy=true;halt=false;$("go").disabled=true;$("kom").disabled=true;$("hl").hidden=false;$("rs").hidden=true;
+ let sample=null;try{sample=await claude.use("sample")}catch(e){}
+ if(!sample){$("st").textContent="Fitur penyusunan otomatis tidak tersedia di tampilan ini. Buka halaman ini lewat tautan artefak di Claude.";busy=false;$("go").disabled=false;$("kom").disabled=false;$("hl").hidden=true;return}
+ let stop="";
+ $("res").hidden=false;try{$("res").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
+ for(let n=0;n<jobs.length;n++){
+  if(halt){stop="Dihentikan. "+n+" dari "+jobs.length+" dokumen selesai.";break}
+  const j=jobs[n],d=DOCS.find(x=>x.id==j.id),k=key(j.id,j.bab);
+  cur=k;editing=false;out[k]="";renderTabs();show();
+  $("st").textContent="("+(n+1)+"/"+jobs.length+") Menyusun "+d.label+(j.bab!="-"?": "+j.bab:"")+"…";
+  try{
+   const r=await sample(prompt(d,j.bab=="-"?"":j.bab),{modelTier:"complex",cache:false,onText:({text})=>{out[k]=text;if(cur==k&&!editing){$("prev").innerHTML=md(text)}}});
+   out[k]=r.text+(r.truncated?"\n\n_Dokumen terpotong. Klik Buat ulang atau persempit materi._":"");
+  }catch(e){
+   if(e&&e.code=="not_granted"){stop="Izin ditolak. Izinkan agar aplikasi bisa menyusun perangkat.";if(!out[k])delete out[k];break}
+   if(e&&e.code=="rate_limited"){stop="Terlalu banyak permintaan. Tunggu sebentar, lalu pilih bab yang belum jadi dan susun lagi.";if(!out[k])delete out[k];break}
+   out[k]=out[k]||"Gagal menyusun bagian ini"+(e&&e.code?" (kode: "+e.code+")":"")+". Klik Buat ulang.";
+  }
+  renderTabs();show();saveOut();
+ }
+ if(!out[cur]){const ks=Object.keys(out);if(ks.length)cur=ks[0]}
+ renderTabs();if(Object.keys(out).length)show();
+ $("st").textContent=stop||"Selesai. Periksa dan sesuaikan sebelum dipakai.";
+ busy=false;$("go").disabled=false;$("kom").disabled=false;$("hl").hidden=true;saveOut();updRs()}
+
+function parseBabs(){return v("babs").split("\n").map(s=>s.trim()).filter(Boolean).filter((s,i,a)=>a.indexOf(s)==i)}
+function renderBl(){const L=parseBabs();$("blist").innerHTML="";
+ L.forEach(b=>{const l=document.createElement("label");l.className="chip";const c=document.createElement("input");c.type="checkbox";c.checked=!unch.has(b);c.onchange=()=>{if(c.checked)unch.delete(b);else unch.add(b)};l.append(c,document.createTextNode(" "+b));$("blist").append(l)});
+ $("bctl").hidden=!L.length}
+$("ball").onclick=()=>{unch.clear();renderBl()};
+$("bnone").onclick=()=>{parseBabs().forEach(b=>unch.add(b));renderBl()};
+$("babs").addEventListener("input",renderBl);
+$("hl").onclick=()=>{halt=true;$("st").textContent="Menghentikan setelah dokumen ini selesai…"};
+
+$("go").onclick=()=>{
+ if(busy){$("st").textContent="Masih menyusun. Tunggu selesai atau tekan Hentikan.";return}
+ const ids=sel("o").map(i=>DOCS[i].id);
+ if(!v("mapel")){$("st").textContent="Isi dulu mata pelajaran.";return}
+ if(!ids.length){$("st").textContent="Pilih minimal satu perangkat.";return}
+ const L=parseBabs(),bl=L.length?L.filter(b=>!unch.has(b)):(v("bab")?[v("bab")]:[]);
+ const per=ids.filter(id=>!DOCS.find(x=>x.id==id).sem),sm=ids.filter(id=>DOCS.find(x=>x.id==id).sem);
+ if(per.length&&!bl.length){$("st").textContent=L.length?"Centang minimal satu bab dari daftar.":"Isi bab/materi atau daftar bab.";return}
+ const keep=out["kom::-"];out={};if(keep)out["kom::-"]=keep;
+ const jobs=[];bl.forEach(b=>per.forEach(id=>jobs.push({id,bab:b})));sm.forEach(id=>jobs.push({id,bab:"-"}));
+ lastJobs=jobs;gen(jobs)};
+$("rg").onclick=()=>{if(busy){$("st").textContent="Masih menyusun. Tunggu selesai atau tekan Hentikan.";return}sync();if(!out[cur])return;const b=babOf(cur);gen([{id:cur.split("::")[0],bab:b||"-"}])};
+
+$("dl2").onclick=async()=>{
+ sync();const d=docOf(cur);if(!d||!out[cur])return;
+ let dls=null;try{dls=await claude.use("downloads")}catch(e){}
+ if(!dls){$("st").textContent="Unduhan tidak tersedia di tampilan ini. Gunakan tombol Salin.";return}
+ const name=d.file+"-"+(v("mapel")||"mapel").replace(/[^\w]+/g,"-")+"-Kelas-"+v("kls")+bsfx()+".html";
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(d.label)+'</title><style>body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.4;margin:2cm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;vertical-align:top}th{background:#eee}h1{font-size:16pt;text-align:center}h2{font-size:13pt}h3{font-size:12pt}</style></head><body>'+md(out[cur])+'</body></html>';
+ try{await dls.save({filename:name,data:html})}catch(e){if(!e||e.code!="declined")$("st").textContent="Gagal mengunduh. Coba tombol Salin."}};
+$("cp2").onclick=async()=>{sync();try{await navigator.clipboard.writeText(out[cur]||"");$("st").textContent="Teks disalin (format Markdown)."}catch(e){$("st").textContent="Salin gagal. Pakai mode Edit lalu salin manual."}};
+
+const FIELDS=["mad","pen","nipp","kep","nipk","mapel","kls","sem","alok","bab","cp","jp","kar","ta","babs","tpl"];
+try{const s=JSON.parse(localStorage.getItem("kbc-form")||"{}");FIELDS.forEach(f=>{if(typeof s[f]=="string")$(f).value=s[f]})}catch(e){}
+function saveForm(){try{const s={};FIELDS.forEach(f=>{s[f]=$(f).value});localStorage.setItem("kbc-form",JSON.stringify(s))}catch(e){}}
+FIELDS.forEach(f=>{$(f).addEventListener("input",saveForm);$(f).addEventListener("change",saveForm)});
+
+const X=s=>s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function wr(t,b,i,sz){return '<w:r><w:rPr>'+(b?'<w:b/>':'')+(i?'<w:i/>':'')+(sz?'<w:sz w:val="'+sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+X(t)+'</w:t></w:r>'}
+function wruns(el,b,i,sz){let r="";el.childNodes.forEach(n=>{if(n.nodeType==3){if(n.textContent)r+=wr(n.textContent,b,i,sz)}else if(n.nodeName=="BR"){r+='<w:r><w:br/></w:r>'}else{r+=wruns(n,b||n.nodeName=="B",i||n.nodeName=="I",sz)}});return r}
+function wp(inner,o){o=o||{};return '<w:p><w:pPr>'+(o.keep?'<w:keepNext/>':'')+'<w:spacing w:before="'+(o.bf||0)+'" w:after="'+(o.af==null?100:o.af)+'"/>'+(o.ind?'<w:ind w:left="'+o.ind+'" w:hanging="360"/>':'')+(o.jc?'<w:jc w:val="'+o.jc+'"/>':'')+'</w:pPr>'+inner+'</w:p>'}
+function wtable(tb){
+ const rows=[...tb.querySelectorAll("tr")];if(!rows.length)return "";
+ const cols=Math.max(1,...rows.map(r=>r.children.length)),w=Math.floor(9600/cols);
+ const cell=(inner,shade)=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(shade?'<w:shd w:val="clear" w:color="auto" w:fill="E7E7E7"/>':'')+'</w:tcPr>'+wp(inner,{af:40})+'</w:tc>';
+ let h='<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>').join("")+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+('<w:gridCol w:w="'+w+'"/>').repeat(cols)+'</w:tblGrid>';
+ rows.forEach(r=>{h+='<w:tr>';[...r.children].forEach(c=>{const th=c.nodeName=="TH";h+=cell(wruns(c,th,false,20),th)});for(let k=r.children.length;k<cols;k++)h+=cell("",false);h+='</w:tr>'});
+ return h+'</w:tbl>'+wp('',{af:60})}
+let logo=null,lastJobs=[],clrArm=false;
+const REQ={modul:["identitas","profil peserta","tema","desain pembelajaran","pengalaman belajar","diferensiasi","asesmen","refleksi"],lkpd:["tujuan","petunjuk","refleksi"],asesmen:["diagnostik","formatif","sumatif","rubrik"],atp:["analisis cp","alur tujuan","pemetaan"],prota:["tahunan","semester"],kokur:["tujuan","alur","produk","asesmen"],budaya:["komitmen","ekstrakurikuler"],kom:["ringkasan konteks"]};
+function checkDoc(t){
+ const el=$("chk");if(!t){el.textContent="";return}
+ const id=cur.split("::")[0],low=t.toLowerCase(),msgs=[];
+ const miss=(id=="modul"&&v("tpl"))?[]:(REQ[id]||[]).filter(s=>!low.includes(s));
+ if(miss.length)msgs.push("bagian tidak terdeteksi: "+miss.join(", "));
+ if(/^Gagal menyusun/.test(t))msgs.push("penyusunan gagal, tekan Buat ulang");
+ else if(t.length<800)msgs.push("dokumen tampak terlalu pendek");
+ if(/Dokumen terpotong/.test(t))msgs.push("dokumen terpotong");
+ if(id!="kom"&&!low.includes("cinta"))msgs.push("tidak menyebut Panca Cinta");
+ el.textContent=msgs.length?"Perlu dicek: "+msgs.join("; ")+".":"Pemeriksaan: semua bagian utama terdeteksi."}
+function saveOut(){try{localStorage.setItem("kbc-out",JSON.stringify({o:out,j:lastJobs}))}catch(e){}}
+function pendingJobs(){return lastJobs.filter(j=>{const t=out[key(j.id,j.bab)];return !t||/^Gagal menyusun/.test(t)})}
+function updRs(){$("rs").hidden=busy||!pendingJobs().length}
+const slug=s=>(s||"mapel").replace(/[^\w]+/g,"-");
+const PB='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+function logoP(){
+ if(!logo)return "";
+ let H=600000,W=Math.round(H*logo.ratio);if(W>2400000){W=2400000;H=Math.round(W/logo.ratio)}
+ return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+W+'" cy="'+H+'"/><wp:docPr id="1" name="Logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+W+'" cy="'+H+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'}
+function sigBlock(){
+ const c=ls=>'<w:tc><w:tcPr><w:tcW w:w="4800" w:type="dxa"/></w:tcPr>'+ls.map(l=>wp(l?wr(l,false,false,24):"",{af:0,jc:"center"})).join("")+'</w:tc>';
+ const dots="................................";
+ return wp("",{af:240})+'<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="4800"/><w:gridCol w:w="4800"/></w:tblGrid><w:tr>'
+ +c(["Mengetahui,","Kepala Madrasah","","","",v("kep")||"("+dots+")","NIP. "+(v("nipk")||dots)])
+ +c(["................, ........................","Guru Mata Pelajaran","","","",v("pen")||"("+dots+")","NIP. "+(v("nipp")||dots)])
+ +'</w:tr></w:tbl>'+wp("",{af:0})}
+function docxSeg(d,k,text,first){
+ const doc=new DOMParser().parseFromString("<body>"+md(text)+"</body>","text/html");
+ const mad=v("mad"),ta=v("ta")||"2026/2027",bb=babOf(k),hb=bb&&bb!="-";
+ let b=first?logoP():"";
+ if(mad)b+=wp(wr(mad.toUpperCase(),true,false,28),{jc:"center",af:0});
+ b+=wp(wr(d.label.toUpperCase()+" - TAHUN PELAJARAN "+ta,true,false,24),{jc:"center",af:hb?0:240});
+ if(hb)b+=wp(wr(bb,true,false,24),{jc:"center",af:240});
+ [...doc.body.children].forEach(n=>{
+  const t=n.nodeName;
+  if(/^H[1-3]$/.test(t)){b+=wp(wruns(n,true,false,{H1:30,H2:26,H3:24}[t]),{keep:true,bf:160,af:80})}
+  else if(t=="P"){b+=wp(wruns(n,false,false,24))}
+  else if(t=="UL"||t=="OL"){let c=0;[...n.children].forEach(li=>{c++;b+=wp(wr(t=="UL"?"\u2022":c+".",false,false,24)+'<w:r><w:tab/></w:r>'+wruns(li,false,false,24),{ind:540,af:40})})}
+  else if(t=="TABLE"){b+=wtable(n)}
+ });
+ return b}
+function packDocx(body){
+ const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',O='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+ const z=new JSZip();
+ z.file("[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+(logo?'<Default Extension="'+logo.ext+'" ContentType="image/'+logo.ext+'"/>':'')+'<Override PartName="/word/document.xml" ContentType="'+O+'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="'+O+'styles+xml"/><Override PartName="/word/footer1.xml" ContentType="'+O+'footer+xml"/></Types>');
+ z.file("_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file("word/_rels/document.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/styles" Target="styles.xml"/><Relationship Id="rId2" Type="'+R+'/footer" Target="footer1.xml"/>'+(logo?'<Relationship Id="rId3" Type="'+R+'/image" Target="media/logo.'+logo.ext+'"/>':'')+'</Relationships>');
+ z.file("word/styles.xml",H+'<w:styles '+NS+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:lang w:val="id-ID"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>');
+ z.file("word/footer1.xml",H+'<w:ftr '+NS+'><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t xml:space="preserve">Halaman </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>');
+ if(logo)z.file("word/media/logo."+logo.ext,logo.b64,{base64:true});
+ z.file("word/document.xml",H+'<w:document '+NS+' xmlns:r="'+R+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
+ return z.generateAsync({type:"blob",mimeType:O+"document"})}
+async function getDls(){
+ if(!window.JSZip){$("st").textContent="Pembuat Word gagal dimuat. Pakai Unduh .html.";return null}
+ let d=null;try{d=await claude.use("downloads")}catch(e){}
+ if(!d)$("st").textContent="Unduhan tidak tersedia di tampilan ini. Gunakan tombol Salin.";
+ return d}
+async function saveDocx(body,name){
+ const dls=await getDls();if(!dls)return;
+ try{await dls.save({filename:name,data:await packDocx(body)})}
+ catch(e){if(!e||e.code!="declined")$("st").textContent="Gagal membuat file Word. Coba Unduh .html."}}
+$("dl").onclick=()=>{sync();const d=docOf(cur);if(!d||!out[cur])return;
+ return saveDocx(docxSeg(d,cur,out[cur],true)+sigBlock(),d.file+"-"+slug(v("mapel"))+"-Kelas-"+v("kls")+bsfx()+".docx")};
+$("dla").onclick=()=>{sync();const ks=[];
+ DOCS.forEach(d=>Object.keys(out).filter(k=>k.split("::")[0]==d.id&&out[k]).forEach(k=>ks.push(k)));
+ if(!ks.length){$("st").textContent="Belum ada dokumen untuk diunduh.";return}
+ const body=ks.map((k,i)=>(i?PB:"")+docxSeg(docOf(k),k,out[k],i==0)).join("")+sigBlock();
+ return saveDocx(body,"Paket-Perangkat-"+slug(v("mapel"))+"-Kelas-"+v("kls")+".docx")};
+$("rs").onclick=()=>{if(busy)return;const j=pendingJobs();if(j.length)gen(j)};
+$("ed").addEventListener("input",()=>{sync();saveOut()});
+$("clr").onclick=()=>{
+ if(busy)return;
+ if(!clrArm){clrArm=true;$("clr").textContent="Yakin? Tekan lagi";setTimeout(()=>{clrArm=false;$("clr").textContent="Hapus semua hasil"},4000);return}
+ clrArm=false;$("clr").textContent="Hapus semua hasil";
+ out={};lastJobs=[];cur="modul::-";try{localStorage.removeItem("kbc-out")}catch(e){}
+ renderTabs();$("res").hidden=true;$("chk").textContent="";updRs();$("st").textContent="Hasil tersimpan dihapus."};
+$("logo").onchange=()=>{
+ const f=$("logo").files[0];if(!f)return;
+ if(!/^image\/(png|jpeg)$/.test(f.type)||f.size>400000){$("lgst").textContent="Pakai PNG atau JPG, maksimal 400 KB.";return}
+ const fr=new FileReader();
+ fr.onload=()=>{const u=String(fr.result),m=u.match(/^data:image\/(png|jpeg);base64,(.+)$/);
+  if(!m){$("lgst").textContent="Gagal membaca logo.";return}
+  const im=new Image();
+  im.onload=()=>{logo={ext:m[1],b64:m[2],ratio:(im.naturalWidth||1)/(im.naturalHeight||1)};$("lgst").textContent="Logo siap dipakai di kop Word.";try{localStorage.setItem("kbc-logo",JSON.stringify(logo))}catch(e){}};
+  im.onerror=()=>{$("lgst").textContent="Gambar tidak valid."};
+  im.src=u};
+ fr.onerror=()=>{$("lgst").textContent="Gagal membaca logo."};
+ fr.readAsDataURL(f)};
+$("lgx").onclick=()=>{logo=null;try{localStorage.removeItem("kbc-logo")}catch(e){}$("lgst").textContent="Logo dihapus."};
+try{const l=JSON.parse(localStorage.getItem("kbc-logo")||"null");if(l&&l.b64&&l.ext&&l.ratio>0){logo=l;$("lgst").textContent="Logo tersimpan dipakai di kop Word."}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("kbc-out")||"null");
+ if(s&&s.o){Object.keys(s.o).forEach(k=>{if(s.o[k])out[k]=s.o[k]});
+  if(Object.keys(out).length){lastJobs=Array.isArray(s.j)?s.j:[];cur=Object.keys(out)[0];renderTabs();show();$("st").textContent="Hasil dari sesi sebelumnya dipulihkan."}}}catch(e){}
+updRs();
+
+
+try{komCtx=localStorage.getItem("kbc-kom")||""}catch(e){}
+if(komCtx)$("kst").textContent="Analisis KOM dari sesi sebelumnya dipakai otomatis. Unggah lagi untuk mengganti.";
+renderBl();
+if(typeof claude==="undefined")$("nb").hidden=false;
+$("gbtn").onclick=()=>{const g=$("guide");g.open=!g.open;$("gbtn").textContent=g.open?"Tutup panduan":"Buka panduan";if(g.open)g.scrollIntoView({behavior:"smooth",block:"start"})};
+$("guide").addEventListener("toggle",()=>{$("gbtn").textContent=$("guide").open?"Tutup panduan":"Buka panduan"});
+$("komf").onchange=async()=>{
+ const f=$("komf").files[0];if(!f)return;
+ try{
+  let t="";
+  if(/\.docx$/i.test(f.name)){
+   if(!window.JSZip)throw new Error("zip");
+   const z=await JSZip.loadAsync(await f.arrayBuffer()),x=await z.file("word/document.xml").async("string");
+   t=x.replace(/<\/w:tc>/g," | ").replace(/<w:br\/>/g,"\n").replace(/<\/w:p>/g,"\n").replace(/<w:tab\/>/g,"\t").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&")}
+  else if(/\.(txt|md)$/i.test(f.name)){t=await f.text()}
+  else{$("kst").textContent="Format belum didukung. Pakai .docx atau .txt, atau tempel teks (untuk PDF, salin teksnya).";return}
+  $("komtxt").value=t.trim();$("kst").textContent="Terbaca: "+f.name+" ("+t.length+" karakter). Tekan Analisis KOM."}
+ catch(e){$("kst").textContent="Gagal membaca file. Tempel teks KOM secara manual."}};
+$("kom").onclick=async()=>{
+ const t=$("komtxt").value.trim();
+ if(t.length<200){$("kst").textContent="Teks KOM terlalu pendek. Unggah file atau tempel teks lengkap.";return}
+ if(busy)return;busy=true;$("go").disabled=true;$("kom").disabled=true;
+ let sample=null;try{sample=await claude.use("sample")}catch(e){}
+ if(!sample){$("kst").textContent="Fitur analisis tidak tersedia di tampilan ini.";busy=false;$("go").disabled=false;$("kom").disabled=false;return}
+ $("kst").textContent="Menganalisis KOM…";const k="kom::-";cur=k;editing=false;out[k]="";renderTabs();show();
+ try{
+  const q="Analisis dokumen Kurikulum Operasional Madrasah (KOM) MTs berikut. Tulis dalam Markdown dengan bagian: ## Karakteristik dan Visi Misi; ## Profil Lulusan dan Ciri Khas (termasuk muatan lokal dan program unggulan); ## Struktur Kurikulum dan Alokasi Waktu; ## Strategi Pembelajaran dan Asesmen yang Ditetapkan; ## Kesesuaian dengan Kurikulum Merdeka dan KBC (apa yang sudah ada, apa yang belum, dan saran perbaikan konkret, misalnya integrasi Panca Cinta, kokurikuler pengganti P5, koding dan KA); ## Ringkasan Konteks (maksimal 150 kata, dipakai untuk menyusun perangkat ajar). Hanya berdasarkan isi dokumen; jika suatu hal tidak ada, tulis 'tidak disebutkan'. Jangan mengarang. Tanpa pembuka atau penutup.\n\nDOKUMEN KOM:\n"+t.slice(0,60000);
+  const r=await sample(q,{modelTier:"complex",cache:false,onText:({text})=>{out[k]=text;if(cur==k&&!editing){$("prev").innerHTML=md(text)}}});
+  out[k]=r.text;
+  const m=r.text.split(/##\s*Ringkasan Konteks/i);
+  komCtx=(m.length>1?m[m.length-1]:r.text).trim().slice(0,1500);
+  try{localStorage.setItem("kbc-kom",komCtx)}catch(e){}saveOut();
+  $("kst").textContent="Selesai. Hasil analisis ada di bagian Hasil dan otomatis dipakai saat menyusun perangkat."
+ }catch(e){
+  if(!out[k])delete out[k];
+  $("kst").textContent=e&&e.code=="not_granted"?"Izin ditolak.":e&&e.code=="rate_limited"?"Terlalu banyak permintaan. Coba lagi nanti.":"Analisis gagal. Coba lagi."}
+ if(!out[cur]){const ks=Object.keys(out);if(ks.length)cur=ks[0]}
+ renderTabs();if(Object.keys(out).length)show();
+ busy=false;$("go").disabled=false;$("kom").disabled=false};
+</script>
+</body>
+</html>
