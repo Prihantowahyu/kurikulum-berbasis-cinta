@@ -1,46 +1,29 @@
 # Penyusun Perangkat Ajar KBC
 
-Aplikasi web satu halaman untuk membantu guru MTs/madrasah menyusun draf perangkat pembelajaran **Kurikulum Merdeka dengan pendekatan Kurikulum Berbasis Cinta (KBC)**. Guru mengisi data, lalu aplikasi menyusun beberapa dokumen sekaligus.
+Aplikasi web statis untuk guru MTs/madrasah. Menyusun kerangka **Modul Ajar Kurikulum Merdeka berpendekatan Kurikulum Berbasis Cinta (Panca Cinta)**, LKPD, Asesmen & Rubrik, ATP, Prota/Promes, Modul Kokurikuler, dan Program Budaya & Ekstrakurikuler, lalu mengunduhnya sebagai Word (.docx) atau .html.
 
-## Fitur
+- Satu file (`index.html`), tanpa server, tanpa AI, tanpa API key, tanpa internet.
+- Semua data dan hasil tersimpan di peramban pengguna (localStorage). Tidak ada yang dikirim ke mana pun.
+- File Word dibuat langsung di browser, lengkap dengan kop madrasah, logo, dan kolom tanda tangan.
 
-- Analisis KOM madrasah (unggah `.docx`/`.txt` atau tempel teks) dan pemakaian hasilnya saat menyusun perangkat
-- Perangkat yang dihasilkan:
-  - Per bab: Modul Ajar KBC, LKPD, Asesmen & Rubrik, ATP & Pemetaan
-  - Per semester: Prota & Promes, Modul Kokurikuler, Program Budaya & Ekstrakurikuler
-- Satu paket seluruh bab, atau pilih bab tertentu
-- Template modul ajar madrasah (urutan judul bagian dapat ditempel)
-- Pemeriksa kelengkapan dokumen dan tombol "Lanjutkan yang belum jadi"
-- Hasil dan identitas tersimpan otomatis di perangkat (localStorage)
-- Unduh Word (.docx) dengan kop, logo, tanda tangan, dan nomor halaman; unduh semua dalam satu file; cadangan .html
-- Menu panduan di dalam aplikasi
+## Cara memasang di GitHub Pages
 
-## Cara pakai
+1. Buat repositori baru di GitHub (publik), mis. `penyusun-kbc`.
+2. Unggah semua file di folder ini (`index.html`, `README.md`, `.nojekyll`).
+3. Buka **Settings → Pages**. Pada *Build and deployment*, pilih **Source: Deploy from a branch**, branch **main**, folder **/ (root)**, lalu **Save**.
+4. Tunggu satu sampai dua menit. Alamatnya: `https://NAMA-PENGGUNA.github.io/penyusun-kbc/`
 
-Lihat menu **Panduan** di bagian atas aplikasi. Ringkasnya: (opsional) analisis KOM, isi identitas, isi bab atau daftar bab, pilih Panca Cinta dan Dimensi Profil Lulusan, pilih perangkat, tekan **Susun perangkat**, periksa hasil, lalu unduh.
+Bisa juga dipakai tanpa GitHub: cukup buka `index.html` di browser, atau taruh di hosting statis mana pun.
 
-## Batasan penting
+## Catatan penting
 
-- **Penyusunan otomatis dan unduhan hanya berfungsi bila halaman dibuka lewat tautan artefak di Claude.** Fitur itu memakai kemampuan runtime milik Claude. Bila `index.html` ini dihosting sendiri (misalnya GitHub Pages), formulir, panduan, dan penyimpanan data tetap tampil, tetapi tombol penyusunan tidak membuat dokumen.
-- Agar berjalan di luar Claude, aplikasi perlu dihubungkan ke API AI melalui server kecil yang menyimpan kunci API secara rahasia. **Jangan menaruh kunci API di kode halaman ini.**
-- Isi dokumen dibuat oleh AI sebagai **draf**. Periksa dan sesuaikan dengan Capaian Pembelajaran resmi, KOM, dan kebijakan madrasah sebelum dipakai.
-- Struktur modul disusun dari contoh yang beredar, bukan format wajib nasional. Gunakan kolom template untuk mengikuti format madrasah.
-- Pemeriksa kelengkapan mencocokkan kata kunci sehingga dapat keliru.
-- KOM berformat PDF belum dibaca langsung; salin teksnya lalu tempel.
-- Tidak ada pengiriman data ke server pihak ketiga oleh halaman ini; data tersimpan di browser pengguna.
+- Isi dirakit dari **template** dan data yang diisi guru, bukan ditulis AI. Hasilnya berupa kerangka. Bagian bertanda `[ ]` (isi soal, kunci jawaban, CP resmi) dilengkapi guru.
+- Tempel CP resmi di formulir agar bagian Capaian Pembelajaran tidak berupa draf.
+- Analisis KOM memakai pencarian kata kunci, bukan pemahaman isi dokumen.
+- Promes memakai asumsi satu pertemuan per minggu dan empat minggu per bulan. Sesuaikan dengan kalender pendidikan.
+- Periksa semua isi dengan CP resmi, KOM, dan kebijakan madrasah sebelum dipakai.
+- Membaca KOM berformat .docx memakai fitur `DecompressionStream` browser (Chrome/Edge/Firefox/Safari versi terbaru). File .txt dan teks tempel selalu bisa.
 
-## Dependensi
+## Pengembangan
 
-- [JSZip 3.10.1](https://github.com/Stuk/jszip) dimuat dari cdnjs untuk membuat file .docx dan membaca KOM .docx.
-
-## Menjalankan lokal
-
-Buka `index.html` di browser. Tidak ada proses build.
-
-## Hosting di GitHub Pages (opsional)
-
-Settings → Pages → Source: pilih branch `main` dan folder `/ (root)`.
-
-## Lisensi
-
-Tentukan lisensi sebelum dipublikasikan (misalnya MIT). Tambahkan berkas `LICENSE` sesuai pilihanmu.
+Tidak ada proses build. Edit `index.html` langsung. Template ada di blok `KBCGen` pada awal skrip: ubah teks di fungsi `modul`, `lkpd`, `asesmen`, `atp`, `prota`, `kokur`, dan `budaya` untuk menyesuaikan isi dengan kebutuhan madrasah.
